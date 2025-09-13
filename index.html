@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi QR Code Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: #4e54c8;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: #4e54c8;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.3rem;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #4e54c8;
+            box-shadow: 0 0 0 3px rgba(78, 84, 200, 0.2);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            flex: 1;
+        }
+        
+        .generate-btn {
+            background: #4e54c8;
+            color: white;
+        }
+        
+        .generate-btn:hover {
+            background: #3a3eb3;
+            transform: translateY(-2px);
+        }
+        
+        .save-btn {
+            background: #25c281;
+            color: white;
+        }
+        
+        .save-btn:hover {
+            background: #1ea76c;
+            transform: translateY(-2px);
+        }
+        
+        .output-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        #qrcode {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .download-btn {
+            background: #ff7e5f;
+            color: white;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        
+        .download-btn:hover {
+            background: #e86a4c;
+        }
+        
+        .saved-codes {
+            margin-top: 30px;
+            background: #f0f7ff;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #4e54c8;
+        }
+        
+        .saved-codes h3 {
+            color: #4e54c8;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #savedQRCodes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .saved-item {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .saved-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .saved-item canvas {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .saved-item p {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .instructions {
+            background: #f0f7ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border-left: 5px solid #4e54c8;
+            grid-column: 1 / -1;
+        }
+        
+        .instructions h3 {
+            color: #4e54c8;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .highlight {
+            background: #fff9c4;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Multi QR Code Generator</h1>
+            <p class="subtitle">Create and manage multiple QR codes in one repository</p>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2><i>📝</i> Message Input</h2>
+                <div class="input-group">
+                    <label for="qr-title">QR Code Title (optional):</label>
+                    <input type="text" id="qr-title" placeholder="e.g., My Contact Info">
+                </div>
+                <div class="input-group">
+                    <label for="message">Enter your message:</label>
+                    <textarea id="message" placeholder="Type your message here...">This is a sample message. Replace this text with your own content. You can create multiple QR codes and save them all in this single repository.</textarea>
+                </div>
+                <div class="btn-group">
+                    <button id="generate" class="btn generate-btn">Generate QR Code</button>
+                    <button id="save" class="btn save-btn">Save QR Code</button>
+                </div>
+                
+                <div class="saved-codes">
+                    <h3><i>💾</i> Saved QR Codes</h3>
+                    <p>Click on a saved QR code to load it</p>
+                    <div id="savedQRCodes">
+                        <!-- Saved QR codes will appear here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2><i>📲</i> QR Code Output</h2>
+                <div class="qr-container">
+                    <div id="qrcode"></div>
+                    <p>Scan this code to retrieve your message</p>
+                </div>
+                <button id="download" class="download-btn">Download QR Code</button>
+                
+                <div class="instructions">
+                    <h3>How to Use This Multi QR Code System</h3>
+                    <ol>
+                        <li>Type your message in the <span class="highlight">text area</span> on the left</li>
+                        <li>Add a title if you want to easily identify your QR code later</li>
+                        <li>Click <span class="highlight">Generate QR Code</span> to create your code</li>
+                        <li>Click <span class="highlight">Save QR Code</span> to store it in this repository</li>
+                        <li>Click <span class="highlight">Download QR Code</span> to save the image file</li>
+                        <li>Click on any saved QR code to load it again for editing or re-downloading</li>
+                        <li>All your QR codes are stored in your browser's local storage</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Designed for managing multiple QR codes in a single repository | Multi QR Code Generator</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const qrTitleInput = document.getElementById('qr-title');
+            const messageInput = document.getElementById('message');
+            const generateBtn = document.getElementById('generate');
+            const saveBtn = document.getElementById('save');
+            const downloadBtn = document.getElementById('download');
+            const qrcodeDiv = document.getElementById('qrcode');
+            const savedQRCodesDiv = document.getElementById('savedQRCodes');
+            
+            let currentQRCode = null;
+            let savedCodes = JSON.parse(localStorage.getItem('savedQRCodes')) || [];
+            
+            // Generate QR code on page load
+            generateQRCode();
+            
+            // Render saved QR codes
+            renderSavedCodes();
+            
+            generateBtn.addEventListener('click', generateQRCode);
+            
+            saveBtn.addEventListener('click', function() {
+                const message = messageInput.value.trim();
+                const title = qrTitleInput.value.trim() || 'Untitled QR Code';
+                
+                if (!message) {
+                    alert('Please enter a message to encode');
+                    return;
+                }
+                
+                // Get QR code data URL
+                const canvas = qrcodeDiv.querySelector('canvas');
+                if (!canvas) {
+                    alert('Please generate a QR code first');
+                    return;
+                }
+                
+                const dataURL = canvas.toDataURL('image/png');
+                
+                // Add to saved codes
+                savedCodes.push({
+                    title: title,
+                    message: message,
+                    dataURL: dataURL,
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Save to local storage
+                localStorage.setItem('savedQRCodes', JSON.stringify(savedCodes));
+                
+                // Re-render saved codes
+                renderSavedCodes();
+                
+                alert('QR code saved successfully!');
+            });
+            
+            downloadBtn.addEventListener('click', function() {
+                if (!currentQRCode) {
+                    alert('Please generate a QR code first');
+                    return;
+                }
+                
+                const canvas = qrcodeDiv.querySelector('canvas');
+                if (!canvas) {
+                    alert('Cannot download QR code at this time');
+                    return;
+                }
+                
+                const title = qrTitleInput.value.trim() || 'qrcode';
+                const url = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `${title.replace(/\s+/g, '_').toLowerCase()}.png`;
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+            
+            function generateQRCode() {
+                const message = messageInput.value.trim();
+                
+                if (!message) {
+                    alert('Please enter a message to encode');
+                    return;
+                }
+                
+                // Clear previous QR code
+                if (currentQRCode) {
+                    qrcodeDiv.innerHTML = '';
+                }
+                
+                // Generate new QR code
+                currentQRCode = new QRCode(qrcodeDiv, {
+                    text: message,
+                    width: 200,
+                    height: 200,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+            
+            function renderSavedCodes() {
+                savedQRCodesDiv.innerHTML = '';
+                
+                if (savedCodes.length === 0) {
+                    savedQRCodesDiv.innerHTML = '<p>No saved QR codes yet. Generate and save one to get started!</p>';
+                    return;
+                }
+                
+                savedCodes.forEach((code, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'saved-item';
+                    item.innerHTML = `
+                        <img src="${code.dataURL}" alt="${code.title}" style="width:100px;height:100px;">
+                        <p>${code.title}</p>
+                    `;
+                    
+                    item.addEventListener('click', function() {
+                        // Load this QR code
+                        qrTitleInput.value = code.title;
+                        messageInput.value = code.message;
+                        generateQRCode();
+                    });
+                    
+                    savedQRCodesDiv.appendChild(item);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
